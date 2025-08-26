@@ -1,0 +1,128 @@
+!pip install pyTelegramBotAPI
+import requests
+import telebot
+import random
+
+# Инициализация бота с использованием его токена
+bot = telebot.TeleBot("TOKEN")
+
+# Обработчик команды '/start' и '/hello'
+@bot.message_handler(commands=['start', 'hello'])
+def send_welcome(message):
+    bot.reply_to(message, f'Привет! Я бот {bot.get_me().first_name}!. напиши /info')
+
+@bot.message_handler(commands=['info'])
+def send_welcome(message):
+    bot.reply_to(message,''' привет
+это телеграм бот с такими функциями как:
+-генертор пароля(12 символов)
+/pas
+-здоровается
+/hello
+-прощается
+/bye
+-интересные места
+/geo
+/geo2
+-мемы
+/mem 
+/meme2
+-утки
+/duck
+-еще больше картинок
+/no
+-обновленое казино(2.0)
+/cas
+''')
+
+@bot.message_handler(commands=["geo"])
+def send_message(message):
+    x=60.86018625498823
+    y=30.60761368391244
+    bot.send_location(message.chat.id, x, y)
+
+@bot.message_handler(commands=["geo2"])
+def send_message(message):
+    x=39.03511508569006
+    y=125.75409148392018
+    bot.send_location(message.chat.id, x, y)
+
+@bot.message_handler(commands=["cas"])
+def send_cas(message):
+    sup = ["🍒", "🍋", "🍊", "7️⃣", "💎"]
+    result = [random.choice(sup) for _ in range(3)]
+    if result[0] == result[1] == result[2]:
+        pris = 'введите код для получения приза(/fin)'
+    else:
+        pris = "заберите свой приз(/zal)"
+    bot.send_message(message.chat.id, f" {''.join(result)}\n{pris}")
+@bot.message_handler(commands=['fin'])
+def send_mem(message):
+    with open('/content/vigrish.jpg', 'rb') as f:  
+        bot.send_photo(message.chat.id, f)
+
+
+@bot.message_handler(commands=['zal'])
+def send_mem(message):
+    with open('/content/proigrish.jpg', 'rb') as f:  
+        bot.send_photo(message.chat.id, f)
+
+# Обработчик команды '/heh'
+@bot.message_handler(commands=['heh'])
+def send_heh(message):
+    count_heh = int(message.text.split()[1]) if len(message.text.split()) > 1 else 5
+    bot.reply_to(message, "he" * count_heh)
+
+@bot.message_handler(commands=['mem'])
+def send_mem(message):
+    with open('/content/flash.png', 'rb') as f:  
+        bot.send_photo(message.chat.id, f)
+
+@bot.message_handler(commands=['mem2'])
+def send_mem(message):
+    with open('/content/god.jpg', 'rb') as f:  
+        bot.send_photo(message.chat.id, f)
+
+def get_duck_image_url():    
+    url = 'https://random-d.uk/api/random'
+    res = requests.get(url)
+    data = res.json()
+    return data['url']
+@bot.message_handler(commands=['duck'])
+def duck(message):
+    '''По команде duck вызывает функцию get_duck_image_url и отправляет URL изображения утки'''
+    image_url = get_duck_image_url()
+    bot.reply_to(message, image_url)
+
+image_list = [
+    '/content/bee.jpg',
+    '/content/belikit.jpg',
+    '/content/chornipes.jpg',
+    '/content/god.jpg',
+    '/content/kit.jpg',
+    '/content/mandarin.jpg',
+    '/content/mish.jpg',
+    '/content/yzbek.jpg',
+    '/content/zov.jpg',
+    '/content/verni100.jpg',
+    '/content/ti.jpg',
+    '/content/tatzik.jpg',
+    '/content/prikol.jpg',
+    '/content/mata.jpg',
+    '/content/interesno.jpg',
+    '/content/hallife.jpg',
+    '/content/ezik.jpg',
+    '/content/cocs.jpg',
+    '/content/chorni.jpg'
+]
+
+def get_random_image_filename():
+    return random.choice(image_list)
+
+@bot.message_handler(commands=['no'])
+def send_random_image(message):
+    image_filename = get_random_image_filename()
+    with open(image_filename, 'rb') as image_file:
+        bot.send_photo(message.chat.id, image_file)
+
+
